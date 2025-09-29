@@ -4,6 +4,7 @@ import HeroSection from './HeroSection';
 import CategoryCarousel from './CategoryCarousel';
 import Footer from './shared/Footer';
 import LatestJobs from './LatestJobs';
+import Chatbot from './chatbot'; // ✅ Import your chatbot
 import { useDispatch, useSelector } from 'react-redux';
 import { setSearchedQuery } from '@/redux/jobSlice';
 import { useNavigate } from 'react-router-dom';
@@ -28,6 +29,9 @@ const Home = () => {
       <CategoryCarousel />
       <LatestJobs />
       <Footer />
+      
+      {/* Render Chatbot */}
+      <Chatbot />
     </div>
   );
 };

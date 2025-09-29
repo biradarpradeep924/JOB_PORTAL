@@ -79,13 +79,36 @@ const CompanySetup = () => {
     }
   };
 
+  // ✅ DELETE Handler
+  const deleteCompanyHandler = async () => {
+    const confirmDelete = window.confirm("Are you sure you want to delete this company?");
+    if (!confirmDelete) return;
+
+    try {
+      setLoading(true);
+      const res = await axios.delete(`${COMPANY_API_END_POINT}/delete/${params.id}`, {
+        withCredentials: true,
+      });
+
+      if (res.data.success) {
+        toast.success("Company deleted successfully.");
+        navigate('/admin/companies');
+      }
+    } catch (error) {
+      console.error(error);
+      toast.error(error?.response?.data?.message || 'Failed to delete company.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
     setInput({
       name: singleCompany.name || '',
       description: singleCompany.description || '',
       website: singleCompany.website || '',
       location: singleCompany.location || '',
-      file: null, // Avoid pre-filling file
+      file: null,
     });
   }, [singleCompany]);
 
@@ -156,16 +179,29 @@ const CompanySetup = () => {
             </div>
           </div>
 
-          {loading ? (
-            <Button disabled className="w-full my-4">
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              Please wait
+          {/* ✅ Update + Delete Buttons */}
+          <div className="flex gap-4 mt-6">
+            <Button type="submit" className="w-full">
+              {loading ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Please wait
+                </>
+              ) : (
+                "Update"
+              )}
             </Button>
-          ) : (
-            <Button type="submit" className="w-full my-4">
-              Update
+</div>
+<div>            <Button
+              type="button"
+              onClick={deleteCompanyHandler}
+              variant="destructive"
+              className="w-full bg-red-600 text-white hover:bg-red-700"
+              disabled={loading}
+            >
+              Delete
             </Button>
-          )}
+          </div>
         </form>
       </div>
     </div>

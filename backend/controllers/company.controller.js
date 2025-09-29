@@ -69,6 +69,30 @@ export const getCompanyById = async (req, res) => {
         console.log(error);
     }
 }
+export const deleteCompany = async (req, res) => {
+    try {
+      const company = await Company.findById(req.params.id);
+      if (!company) {
+        return res.status(404).json({
+          success: false,
+          message: "Company not found",
+        });
+      }
+  
+      await Company.findByIdAndDelete(req.params.id);
+  
+      res.status(200).json({
+        success: true,
+        message: "Company deleted successfully",
+      });
+    } catch (error) {
+      console.error("Error deleting company:", error);
+      res.status(500).json({
+        success: false,
+        message: "Failed to delete company",
+      });
+    }
+  };
 export const updateCompany = async (req, res) => {
     try {
         const { name, description, website, location } = req.body;

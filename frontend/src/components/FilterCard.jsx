@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { RadioGroup, RadioGroupItem } from './ui/radio-group';
 import { Label } from './ui/label';
-import { Button } from './ui/button'; // <- Ensure you import Button component
+import { Button } from './ui/button';
+import { Checkbox } from './ui/checkbox'; // ✅ make sure this exists or create it
 import { useDispatch } from 'react-redux';
 import { setSearchedQuery } from '@/redux/jobSlice';
 
@@ -21,21 +21,32 @@ const filterData = [
 ];
 
 const FilterCard = () => {
-  const [selectedValue, setSelectedValue] = useState('');
+  const [selectedFilters, setSelectedFilters] = useState({});
   const dispatch = useDispatch();
 
-  const changeHandler = (value) => {
-    setSelectedValue(value);
+  const toggleFilter = (filterType, value) => {
+    setSelectedFilters((prev) => {
+      const current = prev[filterType] || [];
+      if (current.includes(value)) {
+        // Remove value
+        return { ...prev, [filterType]: current.filter((item) => item !== value) };
+      } else {
+        // Add value
+        return { ...prev, [filterType]: [...current, value] };
+      }
+    });
   };
 
   const clearFilters = () => {
-    setSelectedValue('');
-    dispatch(setSearchedQuery(''));
+    setSelectedFilters({});
+    dispatch(setSearchedQuery("")); // Clear Redux too
   };
 
   useEffect(() => {
-    dispatch(setSearchedQuery(selectedValue));
-  }, [selectedValue]);
+    // Combine all selected filters into a flat comma-separated string
+    const allSelected = Object.values(selectedFilters).flat();
+    dispatch(setSearchedQuery(allSelected.join(",")));
+  }, [selectedFilters]);
 
   return (
     <div className="w-full bg-white p-4 sm:p-5 rounded-md shadow-md">
@@ -53,20 +64,23 @@ const FilterCard = () => {
 
       <hr className="mb-4" />
 
-      {filterData.map((data, index) => (
+      {filterData.map((section, index) => (
         <div key={index} className="mb-5">
-          <h2 className="font-semibold text-md mb-2">{data.filterType}</h2>
-          <RadioGroup value={selectedValue} onValueChange={changeHandler}>
-            {data.array.map((item, idx) => {
-              const itemId = `id-${index}-${idx}`;
-              return (
-                <div key={itemId} className="flex items-center space-x-2 my-2">
-                  <RadioGroupItem value={item} id={itemId} />
-                  <Label htmlFor={itemId} className="text-sm">{item}</Label>
-                </div>
-              );
-            })}
-          </RadioGroup>
+          <h2 className="font-semibold text-md mb-2">{section.filterType}</h2>
+          {section.array.map((item, idx) => {
+            const itemId = `id-${index}-${idx}`;
+            const isChecked = selectedFilters[section.filterType]?.includes(item) || false;
+            return (
+              <div key={itemId} className="flex items-center space-x-2 my-2">
+                <Checkbox
+                  id={itemId}
+                  checked={isChecked}
+                  onChange={() => toggleFilter(section.filterType, item)}
+                />
+                <Label htmlFor={itemId} className="text-sm">{item}</Label>
+              </div>
+            );
+          })}
         </div>
       ))}
     </div>
